@@ -71,7 +71,7 @@ def main():
     try:
         # Initialize components
         logger.info("Initializing risk assessment system...")
-        assessor = RiskAssessor(api_key=api_key, model_name=args.model)
+        assessor = RiskAssessor()
         report_generator = ReportGenerator()
         
         # Assess document
