@@ -64,7 +64,7 @@ class RiskAssessor:
 
             Mark: {mark}
             Goods/Services: {goods_services}
-            Class: {class}
+            Class: {class_num}
             Applicant: {applicant}
             Basis: {basis}
             
@@ -105,7 +105,7 @@ class RiskAssessor:
         messages = prompt.format_messages(
             mark=mark,
             goods_services=goods_services,
-            class=class_num,
+            class_num=class_num,
             applicant=applicant,
             basis=basis,
             tmep_context=tmep_context_str,
