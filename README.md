@@ -49,7 +49,9 @@ An intelligent system that analyzes trademark applications against TMEP (Tradema
 ### Prerequisites
 
 - Python 3.8 or higher
-- OpenAI API key
+- [Ollama](https://ollama.com) installed and running (for the local LLM)
+  - Recommended model: `llama3.1`
+- Internet access the first time to download the TMEP embedding model (`all-MiniLM-L6-v2` from Hugging Face)
 
 ### Setup
 
@@ -60,13 +62,12 @@ An intelligent system that analyzes trademark applications against TMEP (Tradema
    pip install -r requirements.txt
    ```
 
-3. **Set up environment variables:**
+3. **Pull the Ollama model (once):**
    ```bash
-   cp .env.example .env
-   # Edit .env and add your OPENAI_API_KEY
+   ollama pull llama3.1
    ```
 
-4. **Build TMEP knowledge base:**
+4. **Build TMEP knowledge base (once):**
    ```bash
    python build_knowledge_base.py
    ```
@@ -74,17 +75,17 @@ An intelligent system that analyzes trademark applications against TMEP (Tradema
    Note: The current implementation includes a sample TMEP text. For production use, you should:
    - Scrape the full TMEP from https://tmep.uspto.gov/RDMS/TMEP/current
    - Or use official TMEP downloads from USPTO
-   - Or integrate with TMEP API if available
+   - Or integrate with a TMEP API if available
 
 ## Usage
 
-### Basic Usage
+### Basic Usage (CLI)
 
 ```bash
 python main.py path/to/trademark_document.pdf
 ```
 
-### Advanced Usage
+### Advanced Usage (CLI)
 
 ```bash
 # Generate markdown report
@@ -93,8 +94,8 @@ python main.py document.pdf -o report.md -f markdown
 # Generate JSON report
 python main.py document.pdf -o report.json -f json
 
-# Use specific model
-python main.py document.pdf -m gpt-4-turbo-preview
+# Use specific local Ollama model
+python main.py document.pdf -m llama3.1
 ```
 
 ### Command Line Options
@@ -102,7 +103,15 @@ python main.py document.pdf -m gpt-4-turbo-preview
 - `document`: Path to trademark document (PDF) - **Required**
 - `--output, -o`: Output file path (default: `risk_assessment_report.txt`)
 - `--format, -f`: Output format - `text`, `markdown`, or `json` (default: `text`)
-- `--model, -m`: OpenAI model to use (default: `gpt-4-turbo-preview`)
+- `--model, -m`: Ollama model name to use (default: `llama3.1`)
+
+### Web App Usage
+
+```bash
+python app.py
+```
+
+Then open `http://localhost:8000` in your browser, upload a trademark PDF, and view the risk‑categorized assessment.
 
 ## Output Format
 
@@ -150,25 +159,28 @@ See [methodology.md](methodology.md) for detailed explanation of the risk catego
 
 ```
 Docu3Cu/
-├── main.py                    # Main application entry point
-├── document_processor.py      # PDF extraction and processing
-├── tmep_knowledge_base.py     # Vector database for TMEP guidelines
-├── risk_categorization.py     # Risk categorization framework
-├── risk_assessor.py           # Main assessment engine
-├── report_generator.py        # Report generation
-├── tmep_scraper.py           # TMEP content scraper
-├── build_knowledge_base.py   # Script to build knowledge base
-├── requirements.txt          # Python dependencies
-├── methodology.md            # Risk categorization methodology
-├── README.md                 # This file
-└── tmep_db/                  # Vector database (created after build)
-```
+├── app.py                    # Flask web app (upload PDF, view assessment)
+├── main.py                   # CLI entry point
+├── process_sample.py         # Run assessment on sample document
+├── document_processor.py     # PDF extraction and processing
+├── tmep_knowledge_base.py    # Vector database for TMEP guidelines
+├── risk_categorization.py    # Risk categorization framework
+├── risk_assessor.py          # Main assessment engine (Ollama + TMEP KB)
+├── report_generator.py       # Report generation
+├── tmep_scraper.py          # TMEP content scraper / sample text
+├── build_knowledge_base.py  # Script to build knowledge base
+├── templates/               # HTML templates for web app
+├── requirements.txt         # Python dependencies
+├── methodology.md           # Risk categorization methodology
+├── PRESENTATION.md          # Slide content
+├── ARCHITECTURE.md          # Detailed architecture
+└── tmep_db/                 # Vector database (created after build)
 
 ## Key Design Decisions
 
 ### 1. Vector Database for TMEP
 - **Why:** Enables semantic search of TMEP guidelines
-- **Technology:** ChromaDB with OpenAI embeddings
+- **Technology:** ChromaDB with Hugging Face `all-MiniLM-L6-v2` embeddings
 - **Benefit:** Accurate citation retrieval and validation
 
 ### 2. Multi-Factor Risk Assessment
@@ -225,7 +237,6 @@ Escalate to human review when:
 - [ ] Historical case database integration
 - [ ] Multi-model ensemble for better accuracy
 - [ ] Attorney feedback loop for continuous improvement
-- [ ] Web interface for easier use
 - [ ] Batch processing capabilities
 - [ ] Integration with trademark databases (TSDR)
 

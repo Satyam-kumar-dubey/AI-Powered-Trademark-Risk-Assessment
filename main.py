@@ -3,10 +3,7 @@ Main Application Entry Point
 Trademark Risk Assessment System
 """
 
-import os
-import sys
 import argparse
-from dotenv import load_dotenv
 import logging
 
 from risk_assessor import RiskAssessor
@@ -17,9 +14,6 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-
-# Load environment variables
-load_dotenv()
 
 
 def main():
@@ -50,18 +44,11 @@ def main():
         "--model",
         "-m",
         type=str,
-        default="gpt-4-turbo-preview",
-        help="OpenAI model to use"
+        default="llama3.1",
+        help="Ollama model name to use (e.g. llama3.1)"
     )
     
     args = parser.parse_args()
-    
-    # Check if API key is set
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        logger.error("OPENAI_API_KEY not found in environment variables.")
-        logger.error("Please set it in .env file or export it.")
-        sys.exit(1)
     
     # Check if document exists
     if not os.path.exists(args.document):
@@ -69,9 +56,9 @@ def main():
         sys.exit(1)
     
     try:
-        # Initialize components
-        logger.info("Initializing risk assessment system...")
-        assessor = RiskAssessor()
+        # Initialize components (local LLM via Ollama)
+        logger.info("Initializing risk assessment system (Ollama)...")
+        assessor = RiskAssessor(model_name=args.model)
         report_generator = ReportGenerator()
         
         # Assess document

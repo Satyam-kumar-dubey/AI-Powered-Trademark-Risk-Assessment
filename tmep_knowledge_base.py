@@ -6,7 +6,7 @@ Creates a searchable vector database of TMEP guidelines for accurate citation re
 import os
 import re
 from typing import List, Dict, Optional
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
@@ -18,14 +18,18 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+
 
 class TMEPKnowledgeBase:
     """Manages TMEP guidelines in a searchable vector database."""
     
     def __init__(self, persist_directory: str = "./tmep_db", api_key: Optional[str] = None):
         self.persist_directory = persist_directory
-        self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+        self.embeddings = HuggingFaceEmbeddings(
+    model_name="all-MiniLM-L6-v2",
+    model_kwargs={"local_files_only": True}
+)
+
 
         self.text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=1000,

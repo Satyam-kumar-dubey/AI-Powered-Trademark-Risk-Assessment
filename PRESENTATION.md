@@ -21,6 +21,7 @@
 **Key Features:**
 - Document processing from PDFs
 - Vector-based TMEP knowledge base
+- Local LLM analysis via Ollama (no external API)
 - Multi-factor risk assessment
 - Citation validation to prevent hallucinations
 - Confidence scoring for each assessment
@@ -254,8 +255,8 @@ Assessment Factors:
 | Component | Technology | Why |
 |-----------|-----------|-----|
 | Vector DB | ChromaDB | Fast semantic search, persistent storage |
-| Embeddings | OpenAI | High-quality semantic understanding |
-| LLM | GPT-4 Turbo | Strong reasoning, structured output |
+| Embeddings | Hugging Face `all-MiniLM-L6-v2` | High-quality semantic understanding |
+| LLM | Ollama (`llama3.1`) | Local reasoning, no external API dependency |
 | Risk Framework | Custom | Domain-specific, defensible methodology |
 
 **What We Validated vs. Accepted from LLMs:**
@@ -321,9 +322,9 @@ Assessment Factors:
 ### Technology Stack
 
 - **Language:** Python 3.8+
-- **LLM:** OpenAI GPT-4 Turbo
+- **LLM:** Ollama (`llama3.1`) via LangChain `ChatOllama`
 - **Vector DB:** ChromaDB
-- **Embeddings:** OpenAI text-embedding-3-small
+- **Embeddings:** Hugging Face `all-MiniLM-L6-v2`
 - **PDF Processing:** PyPDF
 - **Web Scraping:** BeautifulSoup, Requests
 
